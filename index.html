@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>여행 준비물 체크리스트</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-start: #eef2ff;
+    --bg-end: #f7f9fc;
+    --card-bg: #ffffff;
+    --text-main: #1f2430;
+    --text-sub: #8a90a2;
+    --border: #e3e6ee;
+    --item-bg: #f9fafc;
+    --item-hover-bg: #f2f4fa;
+    --item-border: #eef0f5;
+    --accent: #6366f1;
+    --accent-soft: #a5b4fc;
+    --accent-hover: #4f52d6;
+    --progress-track: #e3e6ee;
+    --progress-wrap-bg: #f2f4f8;
+    --checked-color: #a5abbb;
+    --delete-color: #c3c7d4;
+    --chip-bg: #f2f4f8;
+    --chip-hover-bg: #e7e9f8;
+    --chip-text: #4b4f63;
+    --shadow: rgba(31, 41, 61, 0.08);
+  }
+
+  body.dark {
+    --bg-start: #14151f;
+    --bg-end: #1b1d29;
+    --card-bg: #21232f;
+    --text-main: #e7e9f2;
+    --text-sub: #9498ab;
+    --border: #34374a;
+    --item-bg: #262939;
+    --item-hover-bg: #2c2f42;
+    --item-border: #34374a;
+    --accent: #818cf8;
+    --accent-soft: #6366f1;
+    --accent-hover: #a5b4fc;
+    --progress-track: #34374a;
+    --progress-wrap-bg: #262939;
+    --checked-color: #6b7086;
+    --delete-color: #5c6178;
+    --chip-bg: #262939;
+    --chip-hover-bg: #2f3347;
+    --chip-text: #c7c9de;
+    --shadow: rgba(0, 0, 0, 0.35);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
+    background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+    color: var(--text-main);
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px var(--shadow);
+    padding: 24px 24px 24px;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .header-row .titles {
+    flex: 1;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 20px;
+    margin: 0 0 4px;
+  }
+
+  .subtitle {
+    color: var(--text-sub);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .theme-toggle {
+    border: 1.5px solid var(--border);
+    background: var(--chip-bg);
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .theme-toggle:hover {
+    background: var(--chip-hover-bg);
+  }
+
+  .progress-wrap {
+    background: var(--progress-wrap-bg);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    transition: background 0.3s ease;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .progress-label .count {
+    color: var(--accent);
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--progress-track);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-soft), var(--accent));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin: 0 0 8px 2px;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .preset-btn {
+    border: 1.5px solid var(--border);
+    background: var(--chip-bg);
+    color: var(--chip-text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .preset-btn:hover {
+    background: var(--chip-hover-bg);
+    border-color: var(--accent-soft);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .input-row input[type="text"] {
+    flex: 1 1 140px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    outline: none;
+    background: var(--card-bg);
+    color: var(--text-main);
+    transition: border-color 0.2s ease, background 0.3s ease, color 0.3s ease;
+  }
+
+  .input-row input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  .input-row select {
+    padding: 0 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.3s ease, color 0.3s ease;
+  }
+
+  .input-row button {
+    padding: 0 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .input-row button:hover {
+    background: var(--accent-hover);
+  }
+
+  .category-group {
+    margin-bottom: 16px;
+  }
+
+  .category-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 8px 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  ul.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  ul.list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px;
+    background: var(--item-bg);
+    border: 1px solid var(--item-border);
+    border-radius: 12px;
+    transition: background 0.15s ease;
+  }
+
+  ul.list li:hover {
+    background: var(--item-hover-bg);
+  }
+
+  ul.list li input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  ul.list li .item-text {
+    flex: 1;
+    font-size: 14px;
+    word-break: break-all;
+    cursor: text;
+    user-select: none;
+  }
+
+  ul.list li .item-edit-input {
+    flex: 1;
+    font-size: 14px;
+    font-family: inherit;
+    padding: 4px 6px;
+    border: 1.5px solid var(--accent);
+    border-radius: 6px;
+    outline: none;
+    background: var(--card-bg);
+    color: var(--text-main);
+  }
+
+  ul.list li.checked .item-text {
+    text-decoration: line-through;
+    color: var(--checked-color);
+  }
+
+  ul.list li .delete-btn {
+    border: none;
+    background: transparent;
+    color: var(--delete-color);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+  }
+
+  ul.list li .delete-btn:hover {
+    color: #ef4444;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text-sub);
+    font-size: 13px;
+    padding: 24px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header-row">
+    <div style="width:34px;"></div>
+    <div class="titles">
+      <h1>✈️ 여행 준비물</h1>
+      <p class="subtitle">잊지 말고 챙겨야 할 것들</p>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="다크모드 전환">🌙</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progressText">0개 중 0개 완료</span>
+      <span class="count" id="progressPercent">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <p class="section-label">템플릿 불러오기</p>
+  <div class="preset-row">
+    <button class="preset-btn" data-preset="overseas">🌍 해외여행</button>
+    <button class="preset-btn" data-preset="domestic">🏠 국내여행</button>
+    <button class="preset-btn" data-preset="camping">⛺ 캠핑</button>
+    <button class="preset-btn" data-preset="business">💼 출장</button>
+  </div>
+
+  <div class="input-row">
+    <input type="text" id="itemInput" placeholder="예: 여권, 충전기..." maxlength="60">
+    <select id="categorySelect">
+      <option value="서류">서류</option>
+      <option value="전자기기">전자기기</option>
+      <option value="의류">의류</option>
+      <option value="세면도구">세면도구</option>
+      <option value="기타">기타</option>
+    </select>
+    <button id="addBtn">추가</button>
+  </div>
+
+  <div id="listContainer"></div>
+  <p class="empty-state" id="emptyState">아직 등록된 항목이 없어요</p>
+</div>
+
+<script>
+  const STORAGE_KEY = 'travel-checklist-items';
+  const THEME_KEY = 'travel-checklist-theme';
+  const CATEGORIES = ['서류', '전자기기', '의류', '세면도구', '기타'];
+
+  const PRESETS = {
+    overseas: [
+      { text: '여권', category: '서류' },
+      { text: '항공권', category: '서류' },
+      { text: '여행자보험 확인서', category: '서류' },
+      { text: '유심/이심', category: '전자기기' },
+      { text: '멀티 어댑터', category: '전자기기' },
+      { text: '보조배터리', category: '전자기기' },
+      { text: '충전기', category: '전자기기' },
+      { text: '계절별 옷', category: '의류' },
+      { text: '편한 신발', category: '의류' },
+      { text: '세면도구 파우치', category: '세면도구' },
+      { text: '칫솔/치약', category: '세면도구' },
+      { text: '선크림', category: '세면도구' }
+    ],
+    domestic: [
+      { text: '신분증', category: '서류' },
+      { text: '예약 확인서', category: '서류' },
+      { text: '충전기', category: '전자기기' },
+      { text: '보조배터리', category: '전자기기' },
+      { text: '여벌 옷', category: '의류' },
+      { text: '편한 신발', category: '의류' },
+      { text: '세면도구 파우치', category: '세면도구' }
+    ],
+    camping: [
+      { text: '텐트', category: '기타' },
+      { text: '침낭', category: '기타' },
+      { text: '버너/코펠', category: '기타' },
+      { text: '랜턴', category: '전자기기' },
+      { text: '보조배터리', category: '전자기기' },
+      { text: '방한복', category: '의류' },
+      { text: '우비', category: '의류' },
+      { text: '세면도구 파우치', category: '세면도구' },
+      { text: '상비약', category: '기타' }
+    ],
+    business: [
+      { text: '명함', category: '서류' },
+      { text: '신분증', category: '서류' },
+      { text: '노트북', category: '전자기기' },
+      { text: '노트북 충전기', category: '전자기기' },
+      { text: '발표자료 USB', category: '전자기기' },
+      { text: '정장', category: '의류' },
+      { text: '구두', category: '의류' },
+      { text: '세면도구 파우치', category: '세면도구' }
+    ]
+  };
+
+  const input = document.getElementById('itemInput');
+  const categorySelect = document.getElementById('categorySelect');
+  const addBtn = document.getElementById('addBtn');
+  const listContainer = document.getElementById('listContainer');
+  const emptyState = document.getElementById('emptyState');
+  const progressText = document.getElementById('progressText');
+  const progressPercent = document.getElementById('progressPercent');
+  const progressFill = document.getElementById('progressFill');
+  const themeToggle = document.getElementById('themeToggle');
+
+  let items = loadItems();
+  let editingId = null;
+
+  function loadItems() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return parsed.map(i => ({ category: '기타', ...i }));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveItems() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function addItem(text, category) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    items.push({ id: Date.now() + Math.random(), text: trimmed, checked: false, category: category || '기타' });
+    saveItems();
+    render();
+  }
+
+  function loadPreset(name) {
+    const preset = PRESETS[name];
+    if (!preset) return;
+    const existingTexts = new Set(items.map(i => i.text.trim().toLowerCase()));
+    preset.forEach(p => {
+      if (!existingTexts.has(p.text.trim().toLowerCase())) {
+        items.push({ id: Date.now() + Math.random(), text: p.text, checked: false, category: p.category });
+        existingTexts.add(p.text.trim().toLowerCase());
+      }
+    });
+    saveItems();
+    render();
+  }
+
+  function toggleItem(id) {
+    const item = items.find(i => i.id === id);
+    if (item) item.checked = !item.checked;
+    saveItems();
+    render();
+  }
+
+  function deleteItem(id) {
+    items = items.filter(i => i.id !== id);
+    saveItems();
+    render();
+  }
+
+  function updateItemText(id, newText) {
+    const trimmed = newText.trim();
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    if (trimmed) {
+      item.text = trimmed;
+    }
+    saveItems();
+  }
+
+  function render() {
+    listContainer.innerHTML = '';
+
+    if (items.length === 0) {
+      emptyState.style.display = 'block';
+    } else {
+      emptyState.style.display = 'none';
+    }
+
+    CATEGORIES.forEach(category => {
+      const categoryItems = items.filter(i => i.category === category);
+      if (categoryItems.length === 0) return;
+
+      const group = document.createElement('div');
+      group.className = 'category-group';
+
+      const title = document.createElement('p');
+      title.className = 'category-title';
+      const doneCount = categoryItems.filter(i => i.checked).length;
+      title.textContent = `${category} (${doneCount}/${categoryItems.length})`;
+      group.appendChild(title);
+
+      const ul = document.createElement('ul');
+      ul.className = 'list';
+
+      categoryItems.forEach(item => {
+        const li = document.createElement('li');
+        if (item.checked) li.classList.add('checked');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = item.checked;
+        checkbox.addEventListener('change', () => toggleItem(item.id));
+        li.appendChild(checkbox);
+
+        if (editingId === item.id) {
+          const editInput = document.createElement('input');
+          editInput.type = 'text';
+          editInput.className = 'item-edit-input';
+          editInput.value = item.text;
+          editInput.maxLength = 60;
+
+          const commit = () => {
+            updateItemText(item.id, editInput.value);
+            editingId = null;
+            render();
+          };
+
+          editInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              commit();
+            } else if (e.key === 'Escape') {
+              editingId = null;
+              render();
+            }
+          });
+          editInput.addEventListener('blur', commit);
+
+          li.appendChild(editInput);
+          setTimeout(() => {
+            editInput.focus();
+            editInput.select();
+          }, 0);
+        } else {
+          const span = document.createElement('span');
+          span.className = 'item-text';
+          span.textContent = item.text;
+          span.addEventListener('click', () => {
+            editingId = item.id;
+            render();
+          });
+          li.appendChild(span);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.textContent = '✕';
+        delBtn.setAttribute('aria-label', '삭제');
+        delBtn.addEventListener('click', () => deleteItem(item.id));
+        li.appendChild(delBtn);
+
+        ul.appendChild(li);
+      });
+
+      group.appendChild(ul);
+      listContainer.appendChild(group);
+    });
+
+    const total = items.length;
+    const done = items.filter(i => i.checked).length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+    progressText.textContent = `${total}개 중 ${done}개 완료`;
+    progressPercent.textContent = `${percent}%`;
+    progressFill.style.width = `${percent}%`;
+  }
+
+  addBtn.addEventListener('click', () => {
+    addItem(input.value, categorySelect.value);
+    input.value = '';
+    input.focus();
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      addItem(input.value, categorySelect.value);
+      input.value = '';
+    }
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+  });
+
+  function applyTheme(isDark) {
+    document.body.classList.toggle('dark', isDark);
+    themeToggle.textContent = isDark ? '☀️' : '🌙';
+    localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+  }
+
+  themeToggle.addEventListener('click', () => {
+    applyTheme(!document.body.classList.contains('dark'));
+  });
+
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
+  render();
+</script>
+
+</body>
+</html>
